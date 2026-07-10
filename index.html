@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fever Tracking Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <header class="top-header">
+
+        <div class="header-left">
+
+            <h1>🌡 Fever Tracking Dashboard</h1>
+
+            <p>Track fever episodes across desktop and mobile.</p>
+
+        </div>
+
+        <div class="header-right">
+
+            <div id="connectionStatus" class="status connected">
+
+                🟢 Connected
+
+            </div>
+
+            <button id="themeToggle" class="theme-btn">
+
+                🌙 Dark Mode
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ===================================================== -->
+    <!-- EPISODE -->
+    <!-- ===================================================== -->
+
+    <section class="episode-bar">
+
+        <div class="episode-left">
+
+            <label>
+
+                Current Episode
+
+            </label>
+
+            <select id="episodeSelect">
+
+                <option>
+
+                    Viral Fever - 09 Jul 2026
+
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="episode-right">
+
+            <button id="newEpisodeBtn">
+
+                ➕ New Episode
+
+            </button>
+
+            <button id="endEpisodeBtn" class="danger">
+
+                🏁 End Episode
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ===================================================== -->
+    <!-- INPUT ROW -->
+    <!-- ===================================================== -->
+
+    <section class="input-grid">
+
+
+
+        <!-- =============================================== -->
+        <!-- TEMPERATURE CARD -->
+        <!-- =============================================== -->
+
+        <div class="card">
+
+            <div class="card-title">
+
+                🌡 Add Temperature
+
+            </div>
+
+
+            <div class="field-row">
+
+                <div>
+
+                    <label>Date</label>
+
+                    <input type="date" id="tempDate">
+
+                </div>
+
+                <div>
+
+                    <label>Time</label>
+
+                    <input type="time" id="tempTime">
+
+                </div>
+
+            </div>
+
+
+            <div class="field-row">
+
+                <div class="full-width">
+
+                    <label>Temperature (°F)</label>
+
+                    <input
+                        type="number"
+                        id="temperature"
+                        step="0.1"
+                        placeholder="Example : 103.2">
+
+                </div>
+
+            </div>
+
+
+
+            <div class="button-row">
+
+                <button
+                    id="tempNowBtn"
+                    class="secondary">
+
+                    ⏰ NOW
+
+                </button>
+
+                <button
+                    id="addTempBtn"
+                    class="primary">
+
+                    ➕ Add Temperature
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+
+        <!-- =============================================== -->
+        <!-- MEDICINE CARD -->
+        <!-- =============================================== -->
+
+        <div class="card medicine-card">
+
+            <div class="card-title">
+
+                💊 Add Medicine
+
+            </div>
+
+
+
+            <div class="field-row">
+
+                <div>
+
+                    <label>Date</label>
+
+                    <input type="date" id="medDate">
+
+                </div>
+
+                <div>
+
+                    <label>Time</label>
+
+                    <input type="time" id="medTime">
+
+                </div>
+
+            </div>
+
+
+
+
+            <div class="field-row">
+
+                <div>
+
+                    <label>Medicine</label>
+
+                    <input
+                        list="medicineList"
+                        id="medicineName"
+                        placeholder="Paracetamol">
+
+                    <datalist id="medicineList">
+
+                    </datalist>
+
+                </div>
+
+
+                <div>
+
+                    <label>Dose</label>
+
+                    <input
+                        id="medicineDose"
+                        placeholder="10 ml">
+
+                </div>
+
+            </div>
+
+
+
+
+            <div class="button-row">
+
+                <button
+                    id="medNowBtn"
+                    class="secondary">
+
+                    ⏰ NOW
+
+                </button>
+
+                <button
+                    id="addMedicineBtn"
+                    class="success">
+
+                    💊 Add Medicine
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =============================================== -->
+        <!-- SUMMARY -->
+        <!-- =============================================== -->
+
+        <div class="summary-panel">
+
+
+            <div class="summary-header">
+
+                Today's Summary
+
+            </div>
+
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+
+                    <span>Highest</span>
+
+                    <h2 id="highestTemp">
+
+                        --
+
+                    </h2>
+
+                    <small id="highestTime"></small>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <span>Lowest</span>
+
+                    <h2 id="lowestTemp">
+
+                        --
+
+                    </h2>
+
+                    <small id="lowestTime"></small>
+
+                </div>
+
+
+
+                <div class="summary-card">
+
+                    <span>Latest</span>
+
+                    <h2 id="latestTemp">
+
+                        --
+
+                    </h2>
+
+                    <small id="latestTime"></small>
+
+                </div>
+
+
+
+                <div class="summary-card">
+
+                    <span>Readings</span>
+
+                    <h2 id="readingCount">
+
+                        0
+
+                    </h2>
+
+                </div>
+
+
+
+                <div class="summary-card">
+
+                    <span>Medicines</span>
+
+                    <h2 id="medicineCount">
+
+                        0
+
+                    </h2>
+
+                </div>
+
+
+
+                <div class="summary-card">
+
+                    <span>Last Medicine</span>
+
+                    <h2 id="lastMedicine">
+
+                        --
+
+                    </h2>
+
+                    <small id="lastMedicineTime"></small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+	
+	    <!-- ===================================================== -->
+    <!-- RECENT ACTIVITY -->
+    <!-- ===================================================== -->
+
+    <section class="activity-section">
+
+        <div class="section-title">
+
+            📌 Recent Activity
+
+        </div>
+
+        <div id="activityContainer" class="activity-container">
+
+            <div class="activity-item">
+
+                <div class="activity-time">Waiting...</div>
+
+                <div class="activity-text">
+
+                    No activity yet.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ===================================================== -->
+    <!-- RECENT ENTRIES -->
+    <!-- ===================================================== -->
+
+    <section class="entries-section">
+
+        <div class="section-header">
+
+            <h2>
+
+                📋 Recent Entries
+
+            </h2>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table id="entriesTable">
+
+                <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Date</th>
+
+                    <th>Time</th>
+
+                    <th>Type</th>
+
+                    <th>Temperature (°F)</th>
+
+                    <th>Medicine</th>
+
+                    <th>Dose</th>
+
+                    <th>Delete</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="tableBody">
+
+                    <!-- Filled from script.js -->
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- GRAPH -->
+    <!-- ===================================================== -->
+
+    <section class="graph-section">
+
+        <div class="graph-header">
+
+            <div>
+
+                <h2>
+
+                    📈 Temperature Trend
+
+                </h2>
+
+            </div>
+
+            <div class="graph-buttons">
+
+                <button id="zoomReset">
+
+                    Reset Zoom
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="graph-wrapper">
+
+            <div id="graphScroller">
+
+                <canvas id="temperatureChart">
+
+                </canvas>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- RECENT NOTES -->
+    <!-- ===================================================== -->
+
+    <section class="tips-section">
+
+        <div>
+
+            💡 Hover over any blue point to see
+            Date,
+            Time,
+            Temperature.
+
+        </div>
+
+        <div>
+
+            💊 Hover over green medicine markers
+            to view medicine and dose.
+
+        </div>
+
+        <div>
+
+            🌙 Theme preference is remembered automatically.
+
+        </div>
+
+    </section>
+
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- NEW EPISODE MODAL -->
+    <!-- ===================================================== -->
+
+    <div id="newEpisodeModal" class="modal hidden">
+
+        <div class="modal-box">
+
+            <h2>
+
+                Create New Fever Episode
+
+            </h2>
+
+
+            <label>
+
+                Episode Name
+
+            </label>
+
+            <input
+                    id="episodeName"
+                    placeholder="Example : Viral Fever (Monsoon)">
+
+
+            <div class="modal-buttons">
+
+                <button
+                        id="cancelEpisode">
+
+                    Cancel
+
+                </button>
+
+                <button
+                        id="createEpisode"
+                        class="primary">
+
+                    Create Episode
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- END EPISODE MODAL -->
+    <!-- ===================================================== -->
+
+    <div id="endEpisodeModal" class="modal hidden">
+
+        <div class="modal-box">
+
+            <h2>
+
+                End Current Episode?
+
+            </h2>
+
+            <p>
+
+                You can always view this episode later from the
+                Episode dropdown.
+
+            </p>
+
+
+            <div class="modal-buttons">
+
+                <button
+                        id="cancelEndEpisode">
+
+                    Cancel
+
+                </button>
+
+                <button
+                        id="confirmEndEpisode"
+                        class="danger">
+
+                    End Episode
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- DELETE ENTRY MODAL -->
+    <!-- ===================================================== -->
+
+    <div id="deleteModal" class="modal hidden">
+
+        <div class="modal-box">
+
+            <h2>
+
+                Delete Entry?
+
+            </h2>
+
+            <p>
+
+                This action cannot be undone.
+
+            </p>
+
+
+            <div class="modal-buttons">
+
+                <button
+                        id="cancelDelete">
+
+                    Cancel
+
+                </button>
+
+                <button
+                        id="confirmDelete"
+                        class="danger">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+	
+	    <!-- ===================================================== -->
+    <!-- FOOTER -->
+    <!-- ===================================================== -->
+
+    <footer class="footer">
+
+        <div class="footer-left">
+
+            Last Sync :
+
+            <span id="lastSync">
+
+                Never
+
+            </span>
+
+        </div>
+
+
+        <div class="footer-right">
+
+            Version 1.0
+
+        </div>
+
+    </footer>
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- LOADING OVERLAY -->
+    <!-- ===================================================== -->
+
+    <div id="loadingOverlay" class="loading-overlay hidden">
+
+        <div class="loader-box">
+
+            <div class="loader"></div>
+
+            <div class="loader-text">
+
+                Syncing with Google Sheets...
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- TOAST -->
+    <!-- ===================================================== -->
+
+    <div id="toast" class="toast hidden">
+
+        ✔ Saved Successfully
+
+    </div>
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- HIDDEN TEMPLATE -->
+    <!-- ===================================================== -->
+
+    <template id="activityTemplate">
+
+        <div class="activity-item">
+
+            <div class="activity-time">
+
+                09:42 PM
+
+            </div>
+
+            <div class="activity-text">
+
+                Temperature Added
+
+            </div>
+
+        </div>
+
+    </template>
+
+
+
+
+
+    <!-- ===================================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ===================================================== -->
+
+    <script src="script.js"></script>
+
+	
+
+</div>
+
+</body>
+
+</html>
